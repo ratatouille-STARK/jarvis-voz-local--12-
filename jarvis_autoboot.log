@@ -1,0 +1,2 @@
+2026-12-29T17:58:06 [parcial] Diagnostico 0 API (51.49 ms, pico 30.13 MB, modo=max) (fallback: rapidocr-onnxruntime/pytesseract ausentes -> OCR local desativado; opencv-python-headless ausente ->) -> próximo: Opcional: instalar dependencias ausentes
+2026-12-29T18:06:43 [parcial] Diagnostico 0 API (54.98 ms, pico 30.7 MB, modo=max) (fallback: rapidocr-onnxruntime/pytesseract ausentes -> OCR local desativado; opencv-python-headless ausente ->) -> próximo: Opcional: instalar dependencias ausentes

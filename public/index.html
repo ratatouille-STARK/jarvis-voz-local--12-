@@ -525,6 +525,10 @@
             <span>Laboratório</span>
             <span class="tb-tab-count" id="tabToolLabCount"></span>
           </button>
+          <button class="tb-tab" id="tabHybridVisionBtn" role="tab" aria-selected="false">
+            <span>Visão Híbrida</span>
+            <span class="tb-tab-count" id="tabHybridVisionCount"></span>
+          </button>
         </div>
         <div class="tb-status-group">
           <div class="status-badge" id="topApiBadge">
@@ -787,6 +791,107 @@
       </div>
     </section>
 
+    <section class="autonomy-view" id="hybridVisionView" aria-hidden="true">
+      <div class="auto-inner">
+        <div class="engines-head">
+          <div>
+            <h2>Visão Híbrida (agent-desktop + DOM + OCR + IA)</h2>
+            <p>Prioriza acessibilidade nativa (Microsoft UI Automation via <strong>vercel-labs/agent-desktop</strong>), Playwright DOM e OCR local antes de acionar visão por IA paga.</p>
+          </div>
+          <div class="auto-actions">
+            <button class="auto-btn primary" id="hvRunSuiteBtn">Testar 6 cenários</button>
+            <button class="auto-btn" id="hvProbeBtn">Detectar binários</button>
+            <button class="auto-btn" id="hvClearCacheBtn">Limpar cache</button>
+            <button class="auto-btn" id="hvBackupBtn">Backup</button>
+            <button class="auto-btn" id="hvRefreshBtn">Atualizar</button>
+          </div>
+        </div>
+        <div class="auto-msg" id="hvMsgBox"></div>
+
+        <div class="auto-card" style="margin-bottom:12px;">
+          <h3>Download do JARVIS Python Original + Visão Híbrida</h3>
+          <div class="auto-actions" style="margin-top:8px;flex-wrap:wrap;">
+            <a class="auto-btn primary" href="/download/jarvis-python-original-visao-hibrida.zip" download="jarvis-python-original-visao-hibrida.zip" style="text-decoration:none;">Baixar ZIP Completo (Python Original + Visão Híbrida)</a>
+            <a class="auto-btn" href="/download/jarvis-python-original-visao-hibrida.zip.sha256" download="jarvis-python-original-visao-hibrida.zip.sha256" style="text-decoration:none;">SHA-256</a>
+            <a class="auto-btn" href="/download/RELATORIO_RESTAURACAO_E_VISAO_HIBRIDA.md" download="RELATORIO_RESTAURACAO_E_VISAO_HIBRIDA.md" style="text-decoration:none;">Relatório Completo</a>
+            <a class="auto-btn" href="/download/diagnostico_visao_hibrida_python.json" download="diagnostico_visao_hibrida_python.json" style="text-decoration:none;">Diagnóstico Python JSON</a>
+          </div>
+          <div style="margin-top:8px;font-size:11.5px;color:var(--muted);">
+            Nota: se o navegador baixar um arquivo HTML "Cookie check" (~11 KB), use o menu <strong>Exportar / GitHub</strong> do AI Studio (evita o proxy de preview).
+          </div>
+        </div>
+
+        <div class="mem-stats" id="hvMetricsGrid"></div>
+
+        <div class="auto-grid">
+          <div class="auto-card">
+            <h3>Comparação de API (Antes vs Depois)</h3>
+            <div id="hvComparisonBody"></div>
+          </div>
+          <div class="auto-card">
+            <h3>Avaliação agent-desktop (v2.7)</h3>
+            <div id="hvEvalBody"></div>
+          </div>
+        </div>
+
+        <div class="auto-card" style="margin-bottom:12px;">
+          <h3>Ordem das Camadas e Disponibilidade Real</h3>
+          <div class="engines-grid" id="hvLayersGrid" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="lab-form" style="margin-bottom:12px;">
+          <div style="font-size:12.5px;font-weight:600;color:var(--text);">Testador Interativo de Snapshot JSON (agent-desktop UI Automation)</div>
+          <div class="auto-actions" id="hvFixtureButtons"></div>
+          <div class="mem-toolbar" style="margin-bottom:0;flex-wrap:wrap;">
+            <select class="mem-input" id="hvContextSel" style="max-width:140px;">
+              <option value="desktop">Desktop (UIA)</option>
+              <option value="web">Web (Playwright)</option>
+            </select>
+            <input class="mem-input" id="hvAppInput" type="text" placeholder="App (ex.: Notepad, Google Chrome)" value="Notepad" />
+            <input class="mem-input" id="hvTargetInput" type="text" placeholder="Alvo semântico (ex.: Salvar, Reproduzir)" value="Fechar" />
+            <input class="mem-input" id="hvRoleInput" type="text" placeholder="Role opcional (button, tab, textbox)" value="button" style="max-width:180px;" />
+            <select class="mem-input" id="hvActionSel" style="max-width:130px;">
+              <option value="click">click</option>
+              <option value="type">type</option>
+              <option value="set-value">set-value</option>
+              <option value="toggle">toggle</option>
+              <option value="close">close</option>
+              <option value="focus">focus</option>
+            </select>
+            <input class="mem-input" id="hvValueInput" type="text" placeholder="Valor (para type/set-value)" style="max-width:200px;" />
+          </div>
+          <textarea class="lab-textarea" id="hvSnapshotInput" placeholder='Cole aqui o JSON retornado por: agent-desktop snapshot --app Notepad -i'></textarea>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);">
+            <label><input type="checkbox" id="hvSimStaleChk" /> Simular STALE_REF (forçar auto-refresh)</label>
+            <label><input type="checkbox" id="hvSimFailAdChk" /> Simular falha agent-desktop (fallback pywinauto)</label>
+            <button class="auto-btn primary" id="hvResolveBtn">Resolver + Verificar</button>
+          </div>
+          <div id="hvResolveResult" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="auto-card" style="margin-bottom:12px;">
+          <h3>Resultado da Suíte (YouTube, Tela Cheia, Janelas, Abas, Diálogos, Texto)</h3>
+          <div class="auto-sub" style="margin-bottom:6px;">Os testes executam o pipeline híbrido real (parser JSON v2.7, refs qualificadas, STALE_REF, cache e verificação pós-ação) sobre fixtures estruturadas.</div>
+          <div id="hvSuiteBody"></div>
+        </div>
+
+        <div class="auto-grid">
+          <div class="auto-card">
+            <h3>Configuração (sem dependências obrigatórias)</h3>
+            <div id="hvConfigBody"></div>
+            <div class="auto-actions" style="margin-top:10px;">
+              <button class="auto-btn primary" id="hvSaveCfgBtn">Salvar configuração</button>
+              <button class="auto-btn" id="hvResetCfgBtn">Restaurar padrão</button>
+            </div>
+          </div>
+          <div class="auto-card">
+            <h3>Backups e Rollback</h3>
+            <div id="hvBackupsBody"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="composer-wrap" id="composerWrap">
       <div class="composer">
         <textarea id="cmdInput" rows="1" placeholder="Ex.: abre o bloco de notas, abre downloads, ou fale diretamente..."></textarea>
@@ -882,6 +987,9 @@
   var tabToolLabBtn = document.getElementById('tabToolLabBtn');
   var tabToolLabCount = document.getElementById('tabToolLabCount');
   var toolLabView = document.getElementById('toolLabView');
+  var tabHybridVisionBtn = document.getElementById('tabHybridVisionBtn');
+  var tabHybridVisionCount = document.getElementById('tabHybridVisionCount');
+  var hybridVisionView = document.getElementById('hybridVisionView');
   var permMsgBox = document.getElementById('permMsgBox');
   var permResetBtn = document.getElementById('permResetBtn');
   var autoAlertBox = document.getElementById('autoAlertBox');
@@ -1511,6 +1619,7 @@
     var showPerm = (tab === 'permissions');
     var showMem = (tab === 'memory');
     var showLab = (tab === 'toollab');
+    var showHv = (tab === 'hybridvision');
     tabChatBtn.classList.toggle('active', showChat);
     tabChatBtn.setAttribute('aria-selected', showChat ? 'true' : 'false');
     tabEnginesBtn.classList.toggle('active', showEngines);
@@ -1534,6 +1643,10 @@
     if (tabToolLabBtn) {
       tabToolLabBtn.classList.toggle('active', showLab);
       tabToolLabBtn.setAttribute('aria-selected', showLab ? 'true' : 'false');
+    }
+    if (tabHybridVisionBtn) {
+      tabHybridVisionBtn.classList.toggle('active', showHv);
+      tabHybridVisionBtn.setAttribute('aria-selected', showHv ? 'true' : 'false');
     }
     chatScroll.style.display = showChat ? 'flex' : 'none';
     composerWrap.style.display = showChat ? 'block' : 'none';
@@ -1559,6 +1672,10 @@
       toolLabView.classList.toggle('active', showLab);
       toolLabView.setAttribute('aria-hidden', showLab ? 'false' : 'true');
     }
+    if (hybridVisionView) {
+      hybridVisionView.classList.toggle('active', showHv);
+      hybridVisionView.setAttribute('aria-hidden', showHv ? 'false' : 'true');
+    }
     if (showChat) {
       chatScroll.scrollTop = chatScroll.scrollHeight;
     } else if (showBrains) {
@@ -1571,6 +1688,8 @@
       loadMemoryView();
     } else if (showLab) {
       loadToolLabView();
+    } else if (showHv) {
+      loadHybridVisionView();
     }
   }
 
@@ -2321,6 +2440,364 @@
   if (tabPermissionsBtn) tabPermissionsBtn.onclick = function() { switchTab('permissions'); };
   if (tabMemoryBtn) tabMemoryBtn.onclick = function() { switchTab('memory'); };
   if (tabToolLabBtn) tabToolLabBtn.onclick = function() { switchTab('toollab'); };
+  if (tabHybridVisionBtn) tabHybridVisionBtn.onclick = function() { switchTab('hybridvision'); };
+
+  function showHvMsg(text, isErr) {
+    var box = document.getElementById('hvMsgBox');
+    if (!box) return;
+    box.style.display = text ? 'block' : 'none';
+    box.className = 'auto-msg' + (isErr ? ' err' : '');
+    box.textContent = text || '';
+  }
+
+  function hvTagClass(st) {
+    if (st === 'ready' || st === 'ok') return 'ok';
+    if (st === 'missing_config' || st === 'unavailable') return 'warn';
+    if (st === 'disabled' || st === 'experimental_off') return 'muted';
+    return 'err';
+  }
+
+  function hvLabel(st) {
+    var map = {
+      ready: 'PRONTO',
+      unavailable: 'OPCIONAL / CLOUD',
+      experimental_off: 'SOB DEMANDA (OFF)',
+      disabled: 'DESATIVADO',
+      missing_config: 'SEM CHAVE'
+    };
+    return map[st] || st;
+  }
+
+  function renderHybridVision(d) {
+    if (!d) return;
+    var m = d.metrics || {};
+    var cfg = d.config || {};
+    if (tabHybridVisionCount) {
+      tabHybridVisionCount.textContent = m.totalTasks > 0 ? ('-' + (m.estimatedApiSavingsPct || 0) + '% API') : '6 camadas';
+    }
+
+    var mg = document.getElementById('hvMetricsGrid');
+    if (mg) {
+      var ram = m.ram || {};
+      mg.innerHTML =
+        '<div class="mem-stat"><div class="mem-stat-k">Economia API</div><div class="mem-stat-v">' + (m.estimatedApiSavingsPct || 0) + '%</div></div>' +
+        '<div class="mem-stat"><div class="mem-stat-k">Sucesso Verificado</div><div class="mem-stat-v">' + (m.successRatePct != null ? m.successRatePct : 100) + '%</div></div>' +
+        '<div class="mem-stat"><div class="mem-stat-k">Cache Hit</div><div class="mem-stat-v">' + (m.cacheHitRatePct || 0) + '%</div></div>' +
+        '<div class="mem-stat"><div class="mem-stat-k">Latência Média</div><div class="mem-stat-v">' + (m.avgLatencyMs || 0) + ' ms</div></div>' +
+        '<div class="mem-stat"><div class="mem-stat-k">RAM RSS / Moondream</div><div class="mem-stat-v" style="font-size:14px;">' + (ram.rssMb || 0) + ' MB / ' + (ram.moondreamResidentMb || 0) + ' MB</div></div>';
+    }
+
+    var cmp = document.getElementById('hvComparisonBody');
+    if (cmp) {
+      cmp.innerHTML = '';
+      addKv(cmp, 'Baseline (screenshot por ação)', String(m.cloudApiCallsBeforeBaseline || 0) + ' chamadas');
+      addKv(cmp, 'Híbrido (atual)', String(m.cloudApiCallsAfterHybrid || 0) + ' chamadas');
+      addKv(cmp, 'Chamadas evitadas', String(m.cloudApiCallsAvoided || 0));
+      addKv(cmp, 'STALE_REF renovados', String(m.staleRefRefreshes || 0));
+      addKv(cmp, 'Cliques cegos bloqueados', String(m.blindClicksBlocked || 0));
+      addKv(cmp, 'Entradas em cache', String(m.cacheSize || 0));
+    }
+
+    var ev = document.getElementById('hvEvalBody');
+    if (ev && d.evaluation) {
+      ev.innerHTML = '';
+      var lnk = document.createElement('div');
+      lnk.className = 'auto-sub';
+      lnk.style.marginBottom = '6px';
+      lnk.textContent = 'Repositório oficial: ' + d.evaluation.repoUrl + ' (protocolo JSON v' + d.evaluation.protocolVersion + ')';
+      ev.appendChild(lnk);
+      (d.evaluation.strengths || []).forEach(function(s) {
+        addAutoRow(ev, 'Vantagem', s, 'OK', 'ok');
+      });
+      (d.evaluation.limitations || []).forEach(function(s) {
+        addAutoRow(ev, 'Limitação', s, 'NOTA', 'warn');
+      });
+    }
+
+    var lg = document.getElementById('hvLayersGrid');
+    if (lg) {
+      lg.innerHTML = '';
+      var layers = d.layers || [];
+      layers.forEach(function(ly) {
+        var lm = (m.layers && m.layers[ly.id]) || {};
+        var card = document.createElement('div');
+        card.className = 'engine-card ' + (ly.status === 'ready' ? 'connected' : (ly.status === 'disabled' ? 'disconnected' : 'missing_config'));
+        var top = document.createElement('div');
+        top.className = 'engine-top';
+        var title = document.createElement('div');
+        title.style.fontWeight = '600';
+        title.style.fontSize = '12.5px';
+        title.textContent = ly.label;
+        var tag = document.createElement('span');
+        tag.className = 'auto-tag ' + hvTagClass(ly.status);
+        tag.textContent = hvLabel(ly.status);
+        top.appendChild(title);
+        top.appendChild(tag);
+        var role = document.createElement('div');
+        role.className = 'engine-detail';
+        role.textContent = ly.role;
+        var det = document.createElement('div');
+        det.className = 'auto-sub';
+        det.style.marginTop = '4px';
+        det.textContent = ly.detail + ' | Usos: ' + (lm.successes || 0) + '/' + (lm.attempts || 0) + ' (méd. ' + (lm.avgLatencyMs || 0) + 'ms)';
+        card.appendChild(top);
+        card.appendChild(role);
+        card.appendChild(det);
+        lg.appendChild(card);
+      });
+    }
+
+    var fxWrap = document.getElementById('hvFixtureButtons');
+    if (fxWrap && !fxWrap.dataset.loaded) {
+      fxWrap.innerHTML = '';
+      (d.fixtureIds || []).forEach(function(fx) {
+        var b = document.createElement('button');
+        b.className = 'auto-btn';
+        b.textContent = fx.label;
+        b.onclick = function() {
+          fetch('/api/hybrid-vision/fixture/' + encodeURIComponent(fx.id), { cache: 'no-store' })
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+              if (!res.ok || !res.fixture) return;
+              var f = res.fixture;
+              document.getElementById('hvContextSel').value = f.context || 'desktop';
+              document.getElementById('hvAppInput').value = f.app || '';
+              document.getElementById('hvTargetInput').value = f.targetName || '';
+              document.getElementById('hvRoleInput').value = f.targetRole || '';
+              document.getElementById('hvActionSel').value = f.action || 'click';
+              document.getElementById('hvValueInput').value = f.actionValue || '';
+              document.getElementById('hvSnapshotInput').value = JSON.stringify(f.envelope, null, 2);
+              document.getElementById('hvSimStaleChk').checked = !!f.simulateStaleRefOnce;
+              document.getElementById('hvSimFailAdChk').checked = Array.isArray(f.simulateLayerFailure) && f.simulateLayerFailure.indexOf('agent_desktop_uia') >= 0;
+              showHvMsg('Fixture "' + f.label + '" carregada.', false);
+            });
+        };
+        fxWrap.appendChild(b);
+      });
+      fxWrap.dataset.loaded = '1';
+    }
+
+    var sb = document.getElementById('hvSuiteBody');
+    if (sb) {
+      sb.innerHTML = '';
+      var rep = d.lastScenarioReport;
+      if (!rep || !rep.items || !rep.items.length) {
+        addAutoRow(sb, 'Suíte ainda não executada', 'Clique em "Testar 6 cenários" para validar YouTube, tela cheia, janelas, abas, diálogos e campos de texto.', '—', 'muted');
+      } else {
+        addAutoRow(
+          sb,
+          'Resumo: ' + rep.passed + '/' + rep.total + ' cenários aprovados',
+          'Antes (baseline): ' + rep.beforeCloudCalls + ' chamadas de API | Depois (híbrido): ' + rep.afterCloudCalls + ' chamadas (' + rep.savingsPct + '% de economia)',
+          rep.passed === rep.total ? 'APROVADO' : 'REVISAR',
+          rep.passed === rep.total ? 'ok' : 'warn'
+        );
+        rep.items.forEach(function(it) {
+          addAutoRow(
+            sb,
+            it.name + ' [' + it.context + ']',
+            it.evidence + (it.staleRefRefreshed ? ' | STALE_REF renovado' : '') + ' | coord=' + (it.usedCoordinates ? 'sim' : 'não'),
+            it.passed ? ('OK · ' + (it.resolvedBy || '')) : 'FALHOU',
+            it.passed ? 'ok' : 'err'
+          );
+        });
+      }
+    }
+
+    var cb = document.getElementById('hvConfigBody');
+    if (cb) {
+      cb.innerHTML = '';
+      var toggles = [
+        ['agentDesktopEnabled', 'Ativar agent-desktop (UIA primeira camada Windows)'],
+        ['playwrightFirstForWeb', 'Playwright/DOM primeiro para páginas web'],
+        ['pywinautoFallbackEnabled', 'Fallback pywinauto / uiautomation'],
+        ['localOcrEnabled', 'Fallback Tesseract OCR local'],
+        ['moondreamEnabled', 'Moondream local experimental (sob demanda, keep_alive="0")'],
+        ['cloudVisionFallbackEnabled', 'Fallback Gemini/OpenRouter Vision (último recurso)'],
+        ['requirePostActionVerification', 'Exigir verificação independente pós-ação'],
+        ['forbidBlindCoordinates', 'Bloquear cliques cegos por coordenadas']
+      ];
+      toggles.forEach(function(pair) {
+        var row = document.createElement('label');
+        row.style.display = 'flex';
+        row.style.gap = '8px';
+        row.style.alignItems = 'center';
+        row.style.fontSize = '12px';
+        row.style.padding = '4px 0';
+        var chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = !!cfg[pair[0]];
+        chk.setAttribute('data-hv-cfg', pair[0]);
+        var sp = document.createElement('span');
+        sp.textContent = pair[1];
+        row.appendChild(chk);
+        row.appendChild(sp);
+        cb.appendChild(row);
+      });
+      var ttlRow = document.createElement('div');
+      ttlRow.style.display = 'flex';
+      ttlRow.style.gap = '8px';
+      ttlRow.style.alignItems = 'center';
+      ttlRow.style.fontSize = '12px';
+      ttlRow.style.marginTop = '6px';
+      var ttlLbl = document.createElement('span');
+      ttlLbl.textContent = 'TTL cache (ms):';
+      var ttlIn = document.createElement('input');
+      ttlIn.type = 'number';
+      ttlIn.id = 'hvCacheTtlInput';
+      ttlIn.className = 'mem-input';
+      ttlIn.style.maxWidth = '110px';
+      ttlIn.value = String(cfg.cacheTtlMs || 12000);
+      ttlRow.appendChild(ttlLbl);
+      ttlRow.appendChild(ttlIn);
+      cb.appendChild(ttlRow);
+    }
+
+    var bb = document.getElementById('hvBackupsBody');
+    if (bb) {
+      bb.innerHTML = '';
+      var bks = d.backups || [];
+      if (!bks.length) {
+        addAutoRow(bb, 'Nenhum backup', 'Crie um backup antes de experimentar alterações.', '—', 'muted');
+      } else {
+        bks.forEach(function(bk) {
+          var rb = document.createElement('button');
+          rb.className = 'auto-btn';
+          rb.textContent = 'Rollback';
+          rb.onclick = function() {
+            fetch('/api/hybrid-vision/rollback', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: bk.id })
+            })
+              .then(function(r) { return r.json(); })
+              .then(function(res) {
+                if (res.status) renderHybridVision(res.status);
+                showHvMsg(res.message || res.error || 'Rollback concluído.', !res.ok);
+              });
+          };
+          addAutoRow(bb, bk.id, (bk.reason || '') + ' | SHA ' + String(bk.sha256 || '').slice(0, 10) + '…', bk.createdAt.slice(11, 19), 'muted', rb);
+        });
+      }
+    }
+  }
+
+  function loadHybridVisionView() {
+    fetch('/api/hybrid-vision/status', { cache: 'no-store' })
+      .then(function(r) { return r.json(); })
+      .then(function(d) { renderHybridVision(d); })
+      .catch(function() { showHvMsg('Erro ao carregar Visão Híbrida.', true); });
+  }
+
+  var hvRefreshBtn = document.getElementById('hvRefreshBtn');
+  if (hvRefreshBtn) hvRefreshBtn.onclick = loadHybridVisionView;
+  var hvProbeBtn = document.getElementById('hvProbeBtn');
+  if (hvProbeBtn) hvProbeBtn.onclick = function() {
+    fetch('/api/hybrid-vision/probe', { method: 'POST' })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res.status) renderHybridVision(res.status);
+        showHvMsg('Binários opcionais re-verificados.', false);
+      });
+  };
+  var hvClearCacheBtn = document.getElementById('hvClearCacheBtn');
+  if (hvClearCacheBtn) hvClearCacheBtn.onclick = function() {
+    fetch('/api/hybrid-vision/cache/clear', { method: 'POST' })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res.status) renderHybridVision(res.status);
+        showHvMsg('Cache limpo (' + (res.cleared || 0) + ' snapshots removidos).', false);
+      });
+  };
+  var hvBackupBtn = document.getElementById('hvBackupBtn');
+  if (hvBackupBtn) hvBackupBtn.onclick = function() {
+    fetch('/api/hybrid-vision/backup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason: 'manual_ui' })
+    })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res.status) renderHybridVision(res.status);
+        showHvMsg('Backup criado: ' + (res.backup ? res.backup.id : ''), false);
+      });
+  };
+  var hvRunSuiteBtn = document.getElementById('hvRunSuiteBtn');
+  if (hvRunSuiteBtn) hvRunSuiteBtn.onclick = function() {
+    showHvMsg('Executando os 6 cenários no pipeline híbrido...', false);
+    fetch('/api/hybrid-vision/test-suite', { method: 'POST' })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res.status) renderHybridVision(res.status);
+        if (res.report) {
+          showHvMsg('Suíte concluída: ' + res.report.passed + '/' + res.report.total + ' aprovados · Economia de API: ' + res.report.savingsPct + '%', false);
+        }
+      })
+      .catch(function() { showHvMsg('Erro ao executar suíte de cenários.', true); });
+  };
+  var hvSaveCfgBtn = document.getElementById('hvSaveCfgBtn');
+  if (hvSaveCfgBtn) hvSaveCfgBtn.onclick = function() {
+    var payload = {};
+    var chks = document.querySelectorAll('[data-hv-cfg]');
+    for (var i = 0; i < chks.length; i++) {
+      payload[chks[i].getAttribute('data-hv-cfg')] = !!chks[i].checked;
+    }
+    var ttlIn = document.getElementById('hvCacheTtlInput');
+    if (ttlIn) payload.cacheTtlMs = Number(ttlIn.value) || 12000;
+    fetch('/api/hybrid-vision/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res.status) renderHybridVision(res.status);
+        showHvMsg('Configuração salva (backup automático criado para rollback).', false);
+      });
+  };
+  var hvResetCfgBtn = document.getElementById('hvResetCfgBtn');
+  if (hvResetCfgBtn) hvResetCfgBtn.onclick = function() {
+    fetch('/api/hybrid-vision/reset', { method: 'POST' })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res.status) renderHybridVision(res.status);
+        showHvMsg('Configuração restaurada para o padrão seguro.', false);
+      });
+  };
+  var hvResolveBtn = document.getElementById('hvResolveBtn');
+  if (hvResolveBtn) hvResolveBtn.onclick = function() {
+    var out = document.getElementById('hvResolveResult');
+    fetch('/api/hybrid-vision/resolve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        context: document.getElementById('hvContextSel').value,
+        app: document.getElementById('hvAppInput').value,
+        targetName: document.getElementById('hvTargetInput').value,
+        targetRole: document.getElementById('hvRoleInput').value,
+        action: document.getElementById('hvActionSel').value,
+        actionValue: document.getElementById('hvValueInput').value,
+        snapshotJson: document.getElementById('hvSnapshotInput').value,
+        simulateStaleRefOnce: !!document.getElementById('hvSimStaleChk').checked,
+        simulateLayerFailure: document.getElementById('hvSimFailAdChk').checked ? ['agent_desktop_uia'] : []
+      })
+    })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res.status) renderHybridVision(res.status);
+        if (!out) return;
+        out.innerHTML = '';
+        if (!res.ok) {
+          addAutoRow(out, 'Erro', res.error || 'Falha ao resolver snapshot.', 'ERRO', 'err');
+          return;
+        }
+        var r = res.result;
+        addAutoRow(out, r.verified ? 'Ação verificada' : 'Não verificado (clique cego bloqueado)', r.summary, r.resolvedBy || 'BLOQUEADO', r.verified ? 'ok' : 'err');
+        (r.attempts || []).forEach(function(at) {
+          addAutoRow(out, at.layer, at.reason + ' (' + at.latencyMs + 'ms)', at.ok ? 'OK' : 'PULOU', at.ok ? 'ok' : 'muted');
+        });
+      })
+      .catch(function() { showHvMsg('Erro ao chamar /api/hybrid-vision/resolve.', true); });
+  };
   setTimeout(loadPermissions, 600);
   if (refreshEnginesBtn) {
     refreshEnginesBtn.onclick = function() { poll(); };

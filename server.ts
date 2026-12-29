@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import {
   AgentState,
@@ -18,8 +19,15 @@ import {
   generateChatReply,
   runBrainsHealthProbe,
 } from './server/ai.ts';
+import {
+  HybridVisionEngine,
+  parseAgentDesktopEnvelope,
+  type PerceptionLayerId,
+  type PerceptionContext,
+  type ResolutionRequest,
+} from './server/hybrid-vision.ts';
 
-const ROOT_DIR = process.cwd();
+const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ENV_PATH = path.join(ROOT_DIR, '.env');
 
 if (fs.existsSync(ENV_PATH)) {
@@ -37,7 +45,6 @@ if (fs.existsSync(ENV_PATH)) {
 }
 
 const PORT = Number(process.env.PORT || 3000);
-const HOST = '0.0.0.0';
 const INDEX_HTML_PATH = path.join(ROOT_DIR, 'public', 'index.html');
 const RAW_INDEX_HTML = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
 
@@ -48,6 +55,7 @@ const toolLab = new ToolLabStore();
 const autonomy = new AutonomyManager();
 const state = new AgentState(permissions, memory, toolLab, autonomy);
 const selfMgr = new SelfManager(state);
+const hybridVision = new HybridVisionEngine();
 
 // Initial startup checkup message mirroring the original desktop agent
 const initialEngines = state.buildEngines();
@@ -98,9 +106,45 @@ function sendHtml(_req: Request, res: Response) {
 
 app.get('/', sendHtml);
 app.get('/index.html', sendHtml);
+app.get('/favicon.ico', (_req: Request, res: Response) => {
+  res.status(204).end();
+});
+app.use(express.static(path.join(ROOT_DIR, 'public'), { index: false }));
 
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({ ok: true, status: state.status });
+});
+
+const DOWNLOAD_ALLOWLIST: Record<string, string> = {
+  'jarvis-python-original-visao-hibrida.zip': 'jarvis-python-original-visao-hibrida.zip',
+  'jarvis-python-original-visao-hibrida.zip.sha256': 'jarvis-python-original-visao-hibrida.zip.sha256',
+  'RELATORIO_VISION_ROUTER.md': 'RELATORIO_VISION_ROUTER.md',
+  'RELATORIO_RESTAURACAO_E_VISAO_HIBRIDA.md': 'RELATORIO_RESTAURACAO_E_VISAO_HIBRIDA.md',
+  'diagnostico_visao_hibrida_python.json': 'diagnostico_visao_hibrida_python.json',
+  'jarvis-visao-hibrida-atualizado.zip': 'jarvis-visao-hibrida-atualizado.zip',
+  'jarvis-visao-hibrida-atualizado.zip.sha256': 'jarvis-visao-hibrida-atualizado.zip.sha256',
+  'RELATORIO_VALIDACAO.md': 'RELATORIO_VALIDACAO.md',
+  'INSTALACAO_WINDOWS_10.md': 'INSTALACAO_WINDOWS_10.md',
+  'diagnostico_visao_hibrida.json': 'diagnostico_visao_hibrida.json',
+};
+
+app.get('/download/:file', (req: Request, res: Response) => {
+  const key = String(req.params.file || '');
+  const filename = DOWNLOAD_ALLOWLIST[key];
+  if (!filename) {
+    res.status(404).json({ ok: false, error: 'Arquivo não encontrado.' });
+    return;
+  }
+  const fullPath = path.join(ROOT_DIR, filename);
+  if (!fs.existsSync(fullPath)) {
+    res.status(404).json({ ok: false, error: 'Arquivo indisponível no servidor.' });
+    return;
+  }
+  res.download(fullPath, filename, (err) => {
+    if (err && !res.headersSent) {
+      res.status(500).json({ ok: false, error: 'Falha ao enviar arquivo.' });
+    }
+  });
 });
 
 // Protect all other /api/* endpoints with the ephemeral session token
@@ -508,11 +552,121 @@ app.post('/api/autonomy/resume', (req: Request, res: Response) => {
   res.json({ ok: true, task: cp });
 });
 
+// --- Hybrid Vision & agent-desktop UIA layer routes ---
+app.get('/api/hybrid-vision/status', (_req: Request, res: Response) => {
+  res.json(hybridVision.statusSnapshot());
+});
+
+app.get('/api/hybrid-vision/fixture/:id', (req: Request, res: Response) => {
+  const id = String(req.params.id || '');
+  const fixtures = hybridVision.getScenarioFixtures();
+  const fx = fixtures[id];
+  if (!fx) {
+    res.status(404).json({ ok: false, error: 'Cenário de exemplo não encontrado.' });
+    return;
+  }
+  res.json({ ok: true, fixture: fx });
+});
+
+app.post('/api/hybrid-vision/config', (req: Request, res: Response) => {
+  const config = hybridVision.updateConfig(req.body || {});
+  res.json({ ok: true, config, status: hybridVision.statusSnapshot() });
+});
+
+app.post('/api/hybrid-vision/probe', (_req: Request, res: Response) => {
+  const probe = hybridVision.probeEnvironment();
+  res.json({ ok: true, probe, status: hybridVision.statusSnapshot() });
+});
+
+app.post('/api/hybrid-vision/resolve', (req: Request, res: Response) => {
+  const body = req.body || {};
+  const targetName = String(body.targetName ?? '').trim();
+  if (!targetName) {
+    res.status(400).json({ ok: false, error: 'Informe o nome semântico do alvo (targetName).' });
+    return;
+  }
+  const context: PerceptionContext = body.context === 'web' ? 'web' : 'desktop';
+  let snapshotEnvelope = undefined;
+  if (body.snapshotJson !== undefined && body.snapshotJson !== null && String(body.snapshotJson).trim() !== '') {
+    const parsed = parseAgentDesktopEnvelope(body.snapshotJson);
+    if (parsed.ok === false) {
+      res.status(400).json({ ok: false, error: parsed.error });
+      return;
+    }
+    snapshotEnvelope = parsed.envelope;
+  }
+  const validActions = new Set(['click', 'type', 'set-value', 'toggle', 'close', 'focus', 'press']);
+  const action = (validActions.has(String(body.action)) ? String(body.action) : 'click') as ResolutionRequest['action'];
+  const simulateLayerFailure = Array.isArray(body.simulateLayerFailure)
+    ? body.simulateLayerFailure.map(String) as PerceptionLayerId[]
+    : undefined;
+
+  const result = hybridVision.resolveAction({
+    context,
+    app: String(body.app ?? (context === 'web' ? 'Google Chrome' : 'Notepad')).trim(),
+    windowTitle: body.windowTitle ? String(body.windowTitle) : undefined,
+    targetName,
+    targetRole: body.targetRole ? String(body.targetRole) : undefined,
+    action,
+    actionValue: body.actionValue !== undefined ? String(body.actionValue) : undefined,
+    snapshotEnvelope,
+    simulateStaleRefOnce: Boolean(body.simulateStaleRefOnce),
+    simulateLayerFailure,
+    verifyState: body.verifyState && typeof body.verifyState === 'object' ? body.verifyState : undefined,
+    allowCloudFallback: body.allowCloudFallback !== false,
+  });
+  res.json({ ok: true, result, status: hybridVision.statusSnapshot() });
+});
+
+app.post('/api/hybrid-vision/test-suite', (_req: Request, res: Response) => {
+  const report = hybridVision.runScenarioSuite();
+  res.json({ ok: true, report, status: hybridVision.statusSnapshot() });
+});
+
+app.post('/api/hybrid-vision/cache/clear', (_req: Request, res: Response) => {
+  const cleared = hybridVision.clearCache();
+  res.json({ ok: true, cleared, status: hybridVision.statusSnapshot() });
+});
+
+app.post('/api/hybrid-vision/backup', (req: Request, res: Response) => {
+  const reason = String(req.body?.reason ?? 'manual_ui').slice(0, 80);
+  const backup = hybridVision.createBackup(reason);
+  res.json({ ok: true, backup: { id: backup.id, reason: backup.reason, sha256: backup.sha256, createdAt: backup.createdAt }, status: hybridVision.statusSnapshot() });
+});
+
+app.post('/api/hybrid-vision/rollback', (req: Request, res: Response) => {
+  const id = String(req.body?.id ?? '').trim();
+  if (!id) {
+    res.status(400).json({ ok: false, error: 'Informe o id do backup.' });
+    return;
+  }
+  const out = hybridVision.rollbackBackup(id);
+  res.status(out.ok ? 200 : 400).json({ ...out, status: hybridVision.statusSnapshot() });
+});
+
+app.post('/api/hybrid-vision/reset', (_req: Request, res: Response) => {
+  const config = hybridVision.resetDefaults();
+  res.json({ ok: true, config, status: hybridVision.statusSnapshot() });
+});
+
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error('[Jarvis Server Error]', err.message);
   res.status(500).json({ ok: false, error: 'Erro interno no servidor.' });
 });
 
-app.listen(PORT, HOST, () => {
-  console.log(`Jarvis web server running at http://${HOST}:${PORT}`);
+const httpServer = app.listen(PORT, () => {
+  console.log(`Jarvis web server running at http://localhost:${PORT} (listening on all interfaces, IPv4/IPv6)`);
 });
+
+httpServer.on('error', (err: NodeJS.ErrnoException) => {
+  console.error('[Jarvis Server Listen Error]', err.message);
+  process.exit(1);
+});
+
+const shutdown = (signal: string) => {
+  console.log(`Received ${signal}, shutting down Jarvis server...`);
+  httpServer.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 2000).unref();
+};
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

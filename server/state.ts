@@ -236,6 +236,15 @@ export function detectGuardrailTrigger(text: string): { category: string; permis
   if (/\b(registro do windows|regedit|painel de controle|alterar configuracao do sistema|c:\\windows|desativar firewall)\b/.test(n)) {
     return { category: 'Configuração do sistema', permissionKey: 'system_settings', reason: 'Ação envolve alteração crítica de configuração do sistema.' };
   }
+  const hasExternalSendIntent = /\b(enviar|manda|mandar|postar|publicar|disparar)\b[\s\S]*\b(whatsapp|telegram|discord|outlook|gmail|email|e-mail|mensagem|post|comentario|twitter|instagram|linkedin|slack)\b|\b(whatsapp|telegram|discord|outlook|gmail|email|e-mail)\b[\s\S]*\b(enviar|manda|mandar|responder|postar|publicar)\b/.test(n);
+  const isLiteralDictated = /(?::|exatamente|literalmente)\s*["“][^"”]{2,}["”]\s*$/.test(String(text || '').trim());
+  if (hasExternalSendIntent && !isLiteralDictated) {
+    return {
+      category: 'Envio externo não ditado',
+      permissionKey: 'external_send_message',
+      reason: 'Envio externo de mensagem/post sem texto ditado literalmente exige confirmação.',
+    };
+  }
   return null;
 }
 

@@ -1,0 +1,24 @@
+# Dependencias OPCIONAIS da Visao Hibrida e Visao Classica Local (Windows 10/11)
+# Foco: i3 4a gen, 8 GB DDR3, sem GPU dedicada, 100% gratuito e sem 429.
+# Nao sao obrigatorias para inicializar o JARVIS (requirements_voz.txt permanece preservado).
+# Instale com: pip install -r requirements_visao_hibrida.txt
+
+# Visao computacional classica leve em CPU (template matching multi-escala + CLAHE/Otsu)
+opencv-python-headless
+numpy
+
+# Fallback nativo Windows UI Automation (quando agent-desktop nao estiver instalado ou falhar)
+pywinauto; sys_platform == "win32"
+uiautomation; sys_platform == "win32"
+
+# Metricas precisas de RAM e CPU por processo (opcional; ha fallback stdlib/GlobalMemoryStatusEx)
+psutil
+
+# OCR local leve OPCIONAL em CPU (escolha UM ou mantenha o Tesseract ja existente):
+# rapidocr-onnxruntime   # ~15 MB modelo ONNX, sem servidor, rapido em CPU
+
+# Camadas externas opcionais (instalar separadamente apenas se desejar):
+# - agent-desktop (CLI oficial vercel-labs/agent-desktop): npm install -g @vercel-labs/agent-desktop
+# - Playwright Chromium: python -m playwright install chromium
+# - Tesseract OCR (por+eng): https://github.com/UB-Mannheim/tesseract/wiki
+# - Ollama + Moondream (experimental, sob demanda keep_alive=0): ollama pull moondream

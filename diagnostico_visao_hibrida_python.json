@@ -1,0 +1,160 @@
+{
+  "generatedAt": "2026-12-29T18:06:43.197448+00:00",
+  "environment": {
+    "platform": "linux",
+    "system": "Linux",
+    "release": "4.19.0-gvisor",
+    "arch": "x86_64",
+    "python": "3.11.2",
+    "isRealWindows": false,
+    "cpuCores": 4,
+    "memory": {
+      "processRssMb": 30.65,
+      "systemTotalMb": 4096.0,
+      "systemFreeMb": 3621.7,
+      "cpuProcessSec": 0.21
+    }
+  },
+  "layers": {
+    "agent_desktop_uia": {
+      "available": false,
+      "optional": true,
+      "detail": "binário 'agent-desktop' não encontrado no PATH"
+    },
+    "playwright_dom": {
+      "available": false,
+      "optional": true,
+      "detail": "playwright não instalado"
+    },
+    "pywinauto_uia": {
+      "available": false,
+      "optional": true,
+      "pywinauto": {
+        "available": false,
+        "detail": "pywinauto não instalado"
+      },
+      "uiautomation": {
+        "available": false,
+        "detail": "uiautomation não instalado"
+      }
+    },
+    "local_ocr": {
+      "available": false,
+      "optional": true,
+      "detail": "tesseract/pytesseract ausente"
+    },
+    "moondream_local": {
+      "available": false,
+      "optional": true,
+      "experimentalOnDemand": true,
+      "ollamaRunning": false,
+      "moondreamInstalled": false,
+      "models": [],
+      "detail": "Ollama offline"
+    },
+    "cloud_vision_ai": {
+      "available": false,
+      "gemini": {
+        "configured": false,
+        "status": "missing"
+      },
+      "openrouter": {
+        "configured": false,
+        "status": "missing"
+      }
+    }
+  },
+  "visionRouter": {
+    "capabilities": {
+      "version": "1.0.0",
+      "opencv": {
+        "available": false,
+        "version": ""
+      },
+      "numpy": {
+        "available": false,
+        "version": ""
+      },
+      "pillow": {
+        "available": false
+      },
+      "rapidocr_onnx": {
+        "available": false
+      },
+      "pytesseract": {
+        "available": false
+      },
+      "defaultScales": [
+        0.85,
+        1.0,
+        1.25
+      ],
+      "defaultTemplateThreshold": 0.78,
+      "defaultMinConfidence": 0.72
+    },
+    "offlineSelfTest": {
+      "apiCallsUsed": 0,
+      "defaultScales": [
+        0.85,
+        1.0,
+        1.25
+      ],
+      "defaultTemplateTimeoutMs": 250.0,
+      "fastPath3Scales": true,
+      "roiCacheHit": true,
+      "crossConfirm2Signals": true,
+      "crossConfirmBlocks1Signal": true,
+      "crossConfirmDetectsContradiction": true,
+      "cooldownBlocks429": true,
+      "returnsLowConfidenceInsteadOfGuessing": true
+    }
+  },
+  "performance": {
+    "apiCallsUsed": 0,
+    "pythonOnlyDefault": true,
+    "totalDurationMs": 54.98,
+    "peakRssMb": 30.7,
+    "stages": [
+      {
+        "stage": "probe_hybrid_layers",
+        "durationMs": 47.39,
+        "rssBeforeMb": 29.86,
+        "rssAfterMb": 30.65,
+        "peakRssMb": 30.67,
+        "pyPeakAllocMb": 0.336
+      },
+      {
+        "stage": "probe_vision_router_capabilities",
+        "durationMs": 1.89,
+        "rssBeforeMb": 30.67,
+        "rssAfterMb": 30.67,
+        "peakRssMb": 30.67,
+        "pyPeakAllocMb": 0.002
+      },
+      {
+        "stage": "offline_router_selftest",
+        "durationMs": 1.72,
+        "rssBeforeMb": 30.67,
+        "rssAfterMb": 30.7,
+        "peakRssMb": 30.7,
+        "pyPeakAllocMb": 0.051
+      }
+    ]
+  },
+  "automation": {
+    "autoLevel": "max",
+    "fallbacks": [
+      "rapidocr-onnxruntime/pytesseract ausentes -> OCR local desativado",
+      "opencv-python-headless ausente -> usando apenas estado UI/hash",
+      "agent-desktop/pywinauto ausentes -> usando foco/atalho/Playwright"
+    ],
+    "digest": {
+      "status": "parcial",
+      "changed": "Diagnostico 0 API (54.98 ms, pico 30.7 MB, modo=max)",
+      "nextStep": "Opcional: instalar dependencias ausentes",
+      "fallbackUsed": "rapidocr-onnxruntime/pytesseract ausentes -> OCR local desativado; opencv-python-headless ausente ->",
+      "text": "[parcial] Diagnostico 0 API (54.98 ms, pico 30.7 MB, modo=max) (fallback: rapidocr-onnxruntime/pytesseract ausentes -> OCR local desativado; opencv-python-headless ausente ->) -> próximo: Opcional: instalar dependencias ausentes"
+    }
+  },
+  "note": "Executado em ambiente NAO-Windows. Testes nativos de UI Automation/Windows nao sao validados aqui."
+}

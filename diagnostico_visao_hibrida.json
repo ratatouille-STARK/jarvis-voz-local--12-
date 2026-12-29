@@ -1,0 +1,70 @@
+{
+  "generatedAt": "2026-12-29T17:20:53.491Z",
+  "environment": {
+    "platform": "linux",
+    "osType": "Linux",
+    "osRelease": "4.19.0-gvisor",
+    "arch": "x64",
+    "isRealWindows": false,
+    "nodeVersion": "v22.24.0",
+    "cpuCores": 4,
+    "ramTotalMb": 4096,
+    "ramFreeMb": 3622,
+    "python": {
+      "available": true,
+      "detail": "python3 (Python 3.11.2)"
+    }
+  },
+  "layers": {
+    "agent_desktop": {
+      "optional": true,
+      "available": false,
+      "detail": "não instalado"
+    },
+    "playwright": {
+      "optional": true,
+      "available": false,
+      "nodeAvailable": false,
+      "pythonAvailable": false,
+      "detail": "não instalado"
+    },
+    "pywinauto_uiautomation": {
+      "optional": true,
+      "available": false,
+      "pywinauto": {
+        "available": false,
+        "detail": "Command failed: python3 -c import pywinauto; print(getattr(pywinauto, '__version__', 'ok'))\nTraceback (most recent call "
+      },
+      "uiautomation": {
+        "available": false,
+        "detail": "Command failed: python3 -c import uiautomation; print(getattr(uiautomation, '__version__', 'ok'))\nTraceback (most recent"
+      }
+    },
+    "tesseract_ocr": {
+      "optional": true,
+      "available": false,
+      "detail": "não instalado"
+    },
+    "ollama_moondream": {
+      "optional": true,
+      "experimentalOnDemand": true,
+      "ollamaAvailable": false,
+      "moondreamInstalled": false,
+      "detail": "Ollama não detectado em http://127.0.0.1:11434",
+      "models": []
+    },
+    "cloud_apis": {
+      "gemini": {
+        "status": "missing",
+        "available": false,
+        "detail": "ausente"
+      },
+      "openrouter": {
+        "status": "missing",
+        "available": false,
+        "detail": "ausente"
+      }
+    }
+  },
+  "note": "Executado em ambiente NÃO-Windows (Linux). Testes nativos de UI Automation/Windows não são validados aqui."
+}
