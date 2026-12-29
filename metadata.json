@@ -1,0 +1,8 @@
+{
+  "name": "Jarvis",
+  "description": "Interface web do assistente Jarvis com chat, memória persistente, permissões granulares, laboratório de ferramentas, autonomia e roteamento de modelos Gemini/OpenRouter.",
+  "requestFramePermissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
